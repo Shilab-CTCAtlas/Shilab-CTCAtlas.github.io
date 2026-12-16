@@ -11,15 +11,15 @@ Static research portal for the [Shilab-CTCAtlas GitHub organization](https://git
 - `data.html` — assay-neutral single-cell sequencing dataset catalog
 - `gallery.html` — images of sequencing-validated cancer cells
 - `publications.html` — papers, preprints, and citation links
-- `lab.html` — laboratory introduction and links to research and resources
+- `lab.html` — team introduction and members
 - `styles.css` / `script.js` — shared visual system and interactions
 
 ## Preview locally
 
-Open `index.html` directly in a browser, or run a local static server:
+For video seeking, use the local preview server with HTTP range support (requires Flask):
 
 ```bash
-python -m http.server 8000
+python tools/preview.py
 ```
 
 Then visit `http://localhost:8000`.

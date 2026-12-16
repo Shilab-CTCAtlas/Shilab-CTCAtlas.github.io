@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding Tumor Cells · Shi Lab</title>
+<style>
+*{box-sizing:border-box}
+[hidden]:not(.controls){display:none!important}
+body{margin:0;background:#fff;display:grid;place-items:center;height:100vh;height:100dvh}
+main{width:100%;max-width:calc((100vh - 40px) * 16 / 9);max-width:calc((100dvh - 40px) * 16 / 9);container-type:inline-size}
+.picture{position:relative;aspect-ratio:16/9}
+video{display:block;width:100%;height:100%;object-fit:contain}
+/* Clip the fractional bottom edge of the inline video layer without rescaling the frame. */
+main:not(:fullscreen):has(.controls:not([hidden])) video{clip-path:inset(0 0 1px 0)}
+button{border:0;padding:0;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #235bb5;outline-offset:-3px}
+#surface{position:absolute;inset:0}
+.icon{position:absolute;left:6.56%;top:70%;display:grid;place-items:center;width:max(30px,6.1cqw);aspect-ratio:1;border-radius:50%;background:#424e86;color:white}
+.icon svg{width:38%;margin-left:6%}
+.controls{
+  --accent:#305fb3;--rail:#e0e6ef;--secondary:#64748b;
+  display:flex;align-items:center;gap:8px;height:40px;contain:layout paint;
+  color:#233957;background:#fff;font:12px/1 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;
+}
+.controls[hidden]{visibility:hidden}
+.controls button{display:grid;place-items:center;width:32px;height:40px}
+.controls svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#play svg{fill:currentColor;stroke-width:1.4}
+.controls button:is(:hover,:focus-visible){color:var(--accent)}
+/* Thin tracks with a large hit area for mouse and touch. */
+input{
+  --fill:0%;--thumb:10px;--tint:var(--accent);
+  appearance:none;margin:0;min-width:0;height:36px;cursor:pointer;
+  background:linear-gradient(to right,var(--tint) var(--fill),var(--rail) var(--fill)) center / 100% 3px no-repeat;
+}
+input::-webkit-slider-thumb{appearance:none;width:var(--thumb);height:var(--thumb);border-radius:50%;background:var(--tint)}
+input::-moz-range-thumb{width:var(--thumb);height:var(--thumb);border:0;border-radius:50%;background:var(--tint)}
+input::-moz-range-track{background:none}
+#seek{flex:1}
+#volume{--fill:100%;--thumb:8px;--tint:var(--secondary);width:52px;margin-left:-6px}
+#clock{display:flex;align-items:center;justify-content:center;gap:5px;min-width:72px;white-space:nowrap}
+#duration{color:var(--secondary)}
+#duration::before{content:"/";margin-right:5px;opacity:.65}
+main:fullscreen{max-width:none;background:#000;display:grid;grid-template-rows:minmax(0,1fr) 40px}
+main:fullscreen .picture{aspect-ratio:auto;min-height:0}
+main:fullscreen .controls{--accent:#91baff;--rail:#415069;--secondary:#bdc9db;color:white;background:#101929;padding:0 10px}
+@media(max-width:460px),(pointer:coarse){#volume{display:none}}
+@media(max-width:360px){.controls{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="picture">
+    <video controls aria-label="Finding Tumor Cells" width="1920" height="1080" playsinline preload="none" poster="poster-en.jpg?v=white" src="film-en.mp4?v=1080p-18mb">
+      <a href="film-en.mp4?v=1080p-18mb">Finding Tumor Cells</a>
+    </video>
+    <button hidden id="surface" type="button" aria-label="Play Finding Tumor Cells">
+      <span class="icon"><svg aria-hidden="true" viewBox="0 0 20 22"><path fill="currentColor" d="M2 1 Q2 -1 4 .3 L19 9.7 Q21 11 19 12.3 L4 21.7 Q2 23 2 21Z"/></svg></span>
+    </button>
+  </div>
+  <div class="controls" role="group" aria-label="Playback controls" hidden>
+    <button type="button" id="play" aria-label="Play">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg>
+    </button>
+    <input type="range" id="seek" aria-label="Seek" min="0" step="0.01" value="0" disabled>
+    <span id="clock"><span id="elapsed">0:00</span><span id="duration">–:––</span></span>
+    <button type="button" id="sound" aria-label="Mute">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9v6h4l6 5V4L6 9z"/><path d="M15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
+    </button>
+    <input type="range" id="volume" aria-label="Volume" min="0" max="1" step="0.05" value="1">
+    <button type="button" id="expand" aria-label="Enter fullscreen">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></svg>
+    </button>
+  </div>
+</main>
+<script>
+const player = document.querySelector('main')
+const film = document.querySelector('video')
+const surface = document.querySelector('#surface')
+const icon = surface.querySelector('.icon')
+const controls = document.querySelector('.controls')
+const play = document.querySelector('#play')
+const seek = document.querySelector('#seek')
+const elapsed = document.querySelector('#elapsed')
+const duration = document.querySelector('#duration')
+const sound = document.querySelector('#sound')
+const volume = document.querySelector('#volume')
+const expand = document.querySelector('#expand')
+const page = window.frameElement?.ownerDocument
+
+// Keep the picture independent of pointer movement and native control fades.
+function showPoster() {
+  film.controls = false
+  surface.hidden = false
+  surface.setAttribute('aria-label', 'Play Finding Tumor Cells')
+  icon.hidden = false
+  controls.hidden = true
+}
+function togglePlayback() {
+  if (!film.paused) {
+    film.pause()
+    return
+  }
+  icon.hidden = true
+  controls.hidden = false
+  film.play().catch(error => {
+    if (error.name === 'AbortError') return
+    surface.hidden = controls.hidden = true
+    film.controls = true
+  })
+}
+function syncPlayback() {
+  const paused = film.paused
+  const action = film.ended ? 'Replay' : paused ? 'Play' : 'Pause'
+  surface.setAttribute('aria-label', action + ' Finding Tumor Cells')
+  play.setAttribute('aria-label', action)
+  play.querySelector('path').setAttribute('d', paused ? 'M6 4v16l13-8z' : 'M6 5h3v14H6zM15 5h3v14h-3z')
+}
+surface.addEventListener('click', togglePlayback)
+play.addEventListener('click', togglePlayback)
+film.addEventListener('play', syncPlayback)
+film.addEventListener('pause', syncPlayback)
+
+function formatTime(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
+}
+function paintRange(input) {
+  input.style.setProperty('--fill', (input.valueAsNumber / input.max * 100) + '%')
+}
+function syncTime() {
+  if (!Number.isFinite(film.duration)) return
+  seek.value = film.currentTime
+  paintRange(seek)
+  const time = formatTime(film.currentTime)
+  if (elapsed.textContent !== time || !seek.hasAttribute('aria-valuetext')) {
+    elapsed.textContent = time
+    seek.setAttribute('aria-valuetext', time + ' of ' + duration.textContent)
+  }
+}
+film.addEventListener('loadedmetadata', () => {
+  duration.textContent = formatTime(film.duration)
+  seek.max = film.duration
+  seek.disabled = false
+  syncTime()
+})
+film.addEventListener('timeupdate', syncTime)
+seek.addEventListener('input', () => {
+  paintRange(seek)
+  film.currentTime = seek.valueAsNumber
+})
+player.addEventListener('keydown', event => {
+  if (event.target === volume || controls.hidden || !Number.isFinite(film.duration)) return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  const delta = event.key === 'ArrowRight' ? 5 : -5
+  film.currentTime = Math.max(0, Math.min(film.duration, film.currentTime + delta))
+})
+sound.addEventListener('click', () => {
+  if (!film.volume) film.volume = 1
+  film.muted = !film.muted
+})
+volume.addEventListener('input', () => {
+  film.volume = volume.valueAsNumber
+  film.muted = !film.volume
+})
+film.addEventListener('volumechange', () => {
+  const silent = film.muted || !film.volume
+  volume.value = silent ? 0 : film.volume
+  paintRange(volume)
+  sound.setAttribute('aria-label', silent ? 'Unmute' : 'Mute')
+  sound.querySelector('path:last-child').setAttribute('d', silent ? 'M15 9l6 6m0-6l-6 6' : 'M15 8q4 4 0 8M18 5q7 7 0 14')
+})
+
+expand.hidden = !document.fullscreenEnabled && !film.webkitEnterFullscreen
+expand.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen()
+    else if (document.fullscreenEnabled) await player.requestFullscreen()
+    else film.webkitEnterFullscreen()
+  } catch {
+    expand.title = 'Fullscreen unavailable in this browser window'
+  }
+})
+document.addEventListener('fullscreenchange', () => {
+  const full = !!document.fullscreenElement
+  expand.setAttribute('aria-label', full ? 'Exit fullscreen' : 'Enter fullscreen')
+  expand.querySelector('path').setAttribute('d', full ? 'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3' : 'M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7')
+})
+function resetIfFinished() {
+  if (!film.ended) return
+  showPoster()
+  film.load()
+}
+film.addEventListener('ended', () => {
+  syncPlayback()
+  page?.addEventListener('click', resetIfFinished, {once:true})
+})
+window.addEventListener('pagehide', () => page?.removeEventListener('click', resetIfFinished))
+showPoster()
+</script>
+</body>
+</html>

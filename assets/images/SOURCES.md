@@ -1,19 +1,12 @@
 # Image sources and replacement guide
 
-The homepage images use actual Shi Lab bronchoalveolar lavage, urine, and pleural effusion specimens provided by the user. The remaining external reference photographs illustrate the website layout; they are not Shi Lab specimens or sequencing-validated atlas records. Keep their captions and licenses while these reference images are in use.
+The homepage uses the Shi Lab BALF image and the English film in `assets/film/`. The research-card and lab-page photographs below are archived, not displayed.
 
-## Replacement map
+## Current image
 
-| Placement | Local file | Suggested replacement |
-| --- | --- | --- |
-| Homepage hero | `balf-papanicolaou-shilab.png` | Actual Shi Lab BALF specimen, Papanicolaou stain; responsive display crop |
-| Homepage: liquid biopsy | `urine-wright-giemsa-shilab.png` | Actual Shi Lab urine specimen, Wright-Giemsa stain; displayed crop excludes the scale bar |
-| Homepage: spatial omics | `pleural-effusion-wright-giemsa-shilab.png` | Actual Shi Lab pleural effusion specimen, Wright-Giemsa stain; responsive landscape crop |
-| Lab introduction | `lab-cell-reference.jpg` | Laboratory's own cell image or approved lab photograph, landscape 3:2 |
+- Homepage hero: `balf-papanicolaou-shilab.png`. Keep its responsive WebP variants in sync with the original.
 
-You can replace each file independently while keeping its name. Use genuine browser-supported PNG, JPEG or WebP files with the correct extension, preferably at least 1280 px wide. Also update the corresponding HTML `alt`, caption, credit, license link, and `width`/`height` to match the new image. The research cards crop the image for layout (1.9:1 on desktop; 1.7:1 on small phones), so do not place essential labels or scale bars near an edge. If a scientific record must show the whole field, use an uncropped presentation instead. Refresh the browser with Ctrl+F5 after replacement.
-
-## Spatial-omics research card: Shi Lab pleural effusion specimen
+## Former spatial-omics research card: Shi Lab pleural effusion specimen
 
 - File: `pleural-effusion-wright-giemsa-shilab.png`, supplied by the user on 2026-10-29.
 - Specimen: Pleural effusion from combined small-cell lung cancer (cSCLC), as identified by the user. Stain: Wright-Giemsa, as identified by the user.
@@ -46,15 +39,15 @@ You can replace each file independently while keeping its name. Use genuine brow
 ## Previous homepage reference / lab introduction
 
 - File: `lung-adenocarcinoma-cytology.jpg`
-- `lab-cell-reference.jpg` is an unchanged, separate copy used by the laboratory page, so it can be replaced independently.
+- `lab-cell-reference.jpg` is an unchanged, separate copy previously used by the laboratory page, so it can be replaced independently.
 - Title: Lung adenocarcinoma - Pap stain -- high mag
 - Photographer: Librepath
 - Source: https://commons.wikimedia.org/wiki/File:Lung_adenocarcinoma_-_Pap_stain_--_high_mag.jpg
 - License: Creative Commons Attribution-ShareAlike 3.0, https://creativecommons.org/licenses/by-sa/3.0/
 - Download: Wikimedia's 1280 × 853 thumbnail, downloaded 2026-09-30; photograph unchanged, scaled by CSS for display (some responsive sizes may crop the edges).
-- This external reference micrograph is not a Shi Lab sample and has not been presented as sequencing-validated atlas data. It has been replaced on the homepage; attribution and the license remain on the lab page where the separate copy is still used. The image retains its CC BY-SA 3.0 license independently of the website code.
+- This external reference micrograph is not a Shi Lab sample and has not been presented as sequencing-validated atlas data. It has been replaced on the homepage; attribution and the license are preserved here. The image retains its CC BY-SA 3.0 license independently of the website code.
 
-## Liquid-biopsy research card: Shi Lab urine specimen
+## Previous liquid-biopsy research card: Shi Lab urine specimen
 
 - File: `urine-wright-giemsa-shilab.png`.
 - Original file: `图片2.tif`, supplied by the user on 2026-10-28.
@@ -82,9 +75,9 @@ You can replace each file independently while keeping its name. Use genuine brow
 - License: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/
 - Wikimedia thumbnail, 1280 × 853, downloaded 2026-09-30. The downloaded photograph is unchanged; CSS crops its display. The displayed crop is also licensed under CC BY-SA 3.0.
 
-## Responsive WebP variants for the urine and blood research cards
+## Archived responsive WebP variants for the urine and blood research cards
 
 - Originals `urine-wright-giemsa-shilab.png` and `blood-wright-giemsa-shilab.png` remain unchanged and are retained as PNG fallbacks.
 - Each image has WebP versions at 640 px, 960 px, and its original width (1280 px for urine; 1608 px for blood). Filename suffixes identify the width.
 - All WebP files use lossless encoding. Full-width versions decode to the exact original RGB pixels; smaller versions are proportionally downsampled with Lanczos, then encoded losslessly.
-- The browser selects one variant according to viewport size and pixel density. Below-the-fold cards retain lazy loading and the existing CSS crop that excludes each scale bar.
+- These files are retained for reference; the homepage no longer requests the urine or blood variants.
